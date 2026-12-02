@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>나만의 볼 만들기 · SALSA BOWL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--maroon:#6B1A12;--red:#c0283a;--cream:#FBF3E6;--ink:#2b1a14;--sub:#5a4a40}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#e9ddd0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center;-webkit-tap-highlight-color:transparent}
+.phone{width:390px;height:844px;max-height:100vh;background:var(--cream);display:flex;flex-direction:column;overflow:hidden;position:relative;border-radius:40px;box-shadow:0 20px 50px rgba(60,30,10,.3),0 0 0 10px #1c1412}
+@media (max-width:430px),(max-height:700px){.phone{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none}}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+.bar{background:var(--maroon);color:#fff;padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:15px;font-weight:900;letter-spacing:2px}
+.ad{font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:2px 6px}
+.body{flex:1;display:flex;flex-direction:column;padding:16px 18px 10px;gap:12px;min-height:0;overflow-y:auto}
+h1{margin:0;font-size:25px;font-weight:900;color:var(--maroon);letter-spacing:-.5px;text-align:center}
+.sub{margin:0;font-size:14px;color:var(--sub);text-align:center}
+.pills{display:flex;gap:6px}
+.pill{flex:1;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:1.5px solid #d9c4b0;color:#7a6658;background:#fffaf3;transition:.2s}
+.pill.now{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.pill.done{background:#f3e1d3;border-color:#c99a86;color:var(--maroon)}
+.stage{position:relative;height:262px;display:flex;align-items:center;justify-content:center;flex:none}
+.bowl{width:262px;height:242px;border-radius:50%;background:#c49a69;box-shadow:0 10px 20px rgba(80,40,20,.25),inset 0 -8px 0 #a97f50;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.bowl.bump{transform:scale(1.04)}
+.inner{position:relative;width:228px;height:206px;border-radius:50%;background:#ead7b6;overflow:hidden;box-shadow:inset 0 6px 12px rgba(0,0,0,.18)}
+.blob{position:absolute;border-radius:50%;box-shadow:0 3px 6px rgba(0,0,0,.25);animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.l-rice{left:-10px;top:-10px;width:248px;height:226px;box-shadow:none}
+.l-protein{left:20px;top:32px;width:100px;height:90px}
+.l-veg{left:108px;top:28px;width:100px;height:88px}
+.l-salsa{left:62px;top:112px;width:106px;height:72px}
+.drop{position:absolute;left:50%;top:50%;width:200px;height:124px;margin:-62px 0 0 -100px;border:2.5px dashed #8a2a22;border-radius:50%;pointer-events:none;transition:.15s}
+.drop.over{background:rgba(192,40,58,.14);border-color:var(--red)}
+.here{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--maroon);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:12px;pointer-events:none}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px;border-radius:14px;background:#8f8f8f;box-shadow:inset 0 2px 6px rgba(0,0,0,.35);flex:none}
+.tile{all:unset;box-sizing:border-box;cursor:grab;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:linear-gradient(#f1f1f1,#c9c9c9);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.18);border:2px solid transparent;touch-action:none;user-select:none}
+.tile:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2a5bd7;outline-offset:2px}
+.tile.lift{border-color:var(--red);opacity:.5}
+.tex{height:62px;border-radius:8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.tag{background:#fff;border-radius:6px;padding:3px 0;font-size:12px;font-weight:700;text-align:center}
+.ghost{position:fixed;width:84px;height:62px;border-radius:12px;pointer-events:none;z-index:50;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:translate(-50%,-50%) rotate(-4deg)}
+.hint{margin:0;font-size:12px;color:#6b5a4f;text-align:center}
+.promo{background:#F6E4D2;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.promo b{display:block;font-size:15px;font-weight:900;color:var(--maroon)}
+.promo span{font-size:12px;color:var(--sub)}
+.skipwrap{display:flex;justify-content:center;background:#fffaf3}
+.ghostbtn{all:unset;cursor:pointer;font-size:13px;color:var(--sub);text-decoration:underline;padding:10px}
+.card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(80,40,20,.08)}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:4px 0}
+.row .k{display:flex;align-items:center;gap:8px;color:#6b5a4f}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+.reco{background:var(--maroon);color:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.reco small{font-size:12px;font-weight:700;color:#f3c9b8}
+.reco strong{font-size:18px;font-weight:900}
+.reco span{font-size:13px;color:#f6e4d2}
+.store{display:flex;align-items:center;gap:12px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:var(--maroon);color:#fff;font-size:16px;font-weight:700;width:100%;flex:none}
+.btn[disabled]{opacity:.5;cursor:default}
+.coupon{border:2px dashed var(--red);border-radius:16px;padding:14px;text-align:center;background:#fff6f2;display:flex;flex-direction:column;gap:4px;animation:pop .35s ease-out}
+.coupon b{font-size:15px;font-weight:900;color:var(--red)}
+.coupon span{font-size:12px;color:var(--sub)}
+.hidden{display:none!important}
+/* reward */
+.rhead{background:var(--maroon);color:#fff;padding:18px 20px 16px;display:flex;flex-direction:column;gap:4px}
+.rhead .brand{font-size:13px;color:#f3c9b8}
+.rhead h1{color:#fff;font-size:23px;text-align:left}
+.rhead p{margin:0;font-size:13px;color:#f6e4d2}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;justify-items:center;margin:14px 0}
+.stamp{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #c9a98a;background:#fffaf3;transition:.2s}
+.stamp.on{background:#7d1c1c;border-color:#7d1c1c;box-shadow:inset 0 -3px 0 #4f0f0f}
+.stamp.on.newest{animation:stampin .45s ease-out}
+.stamp.gift.on{background:var(--red);border-color:var(--red)}
+@keyframes stampin{0%{transform:scale(1.8) rotate(-20deg);opacity:0}70%{transform:scale(.9)}100%{transform:scale(1);opacity:1}}
+.prog{height:8px;border-radius:4px;background:#f1e3d4;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.h2{margin:0;font-size:17px;font-weight:900;color:var(--maroon)}
+.opts{display:flex;gap:10px;align-items:stretch}
+.opt{all:unset;box-sizing:border-box;flex:1;cursor:pointer;border-radius:16px;background:#fff;border:2px solid #ead8c6;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.opt.lock{opacity:.55;cursor:not-allowed}
+.opt.sel{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,40,58,.2)}
+.opt b{font-size:15px;font-weight:900}
+.opt span{font-size:12px;color:#6b5a4f}
+.or{align-self:center;width:30px;height:30px;border-radius:50%;background:var(--maroon);color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.tabs{display:flex;background:#fff;border-top:1px solid #ead8c6;padding:2px 8px 10px}
+.tab{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#7a6a60;padding:8px 0}
+.tab.on{color:var(--red)}
+/* textures */
+.tx-white{background-color:#f5f0e4;background-image:radial-gradient(#5f8f34 1px,transparent 1.6px),radial-gradient(#fff 1.6px,transparent 2.2px);background-size:13px 11px,6px 6px}
+.tx-brown{background-color:#c4a274;background-image:radial-gradient(#9b7a4e 1.6px,transparent 2.2px),radial-gradient(#5f8f34 1px,transparent 1.6px);background-size:6px 6px,14px 12px}
+.tx-chicken{background-color:#d48a3a;background-image:radial-gradient(#8f4a17 3px,transparent 4px),radial-gradient(#f2b867 4px,transparent 5px);background-size:15px 13px,11px 17px}
+.tx-steak{background-color:#6a2c20;background-image:radial-gradient(#3a140c 3px,transparent 4px),radial-gradient(#a24c37 3px,transparent 4px);background-size:14px 12px,10px 15px}
+.tx-tofu{background-color:#ead39b;background-image:linear-gradient(#c9a55e 2px,transparent 2px),linear-gradient(90deg,#c9a55e 2px,transparent 2px);background-size:14px 14px}
+.tx-fajita{background-color:#6f9a35;background-image:radial-gradient(#c8372d 3px,transparent 4px),radial-gradient(#e8b13a 3px,transparent 4px);background-size:16px 12px,12px 18px}
+.tx-lettuce{background-color:#8fbf45;background-image:radial-gradient(#c8e47e 4px,transparent 5px),radial-gradient(#5f8f2e 2px,transparent 3px);background-size:14px 12px,9px 9px}
+.tx-beans{background-color:#2a1a1f;background-image:radial-gradient(#5a3a44 2.5px,transparent 3.5px);background-size:8px 7px}
+.tx-tomato{background-color:#d23f2c;background-image:radial-gradient(#f6ead6 2px,transparent 3px),radial-gradient(#4f8a2a 1.2px,transparent 2px);background-size:10px 9px,13px 11px}
+.tx-corn{background-color:#ecbd33;background-image:radial-gradient(#fbe17a 2.5px,transparent 3.5px),radial-gradient(#c8372d 1.5px,transparent 2.2px);background-size:7px 7px,15px 13px}
+.tx-guac{background-color:#89b13c;background-image:radial-gradient(#b7d46a 3px,transparent 4px),radial-gradient(#5e8a25 1.5px,transparent 2.2px);background-size:12px 11px,8px 9px}
+.tx-none{background-color:#e4d6c4}
+</style>
+</head>
+<body>
+<main class="phone">
+
+  <!-- GAME -->
+  <section class="screen on" id="game" aria-label="나만의 볼 만들기 게임">
+    <div class="bar"><div class="brand">SALSA BOWL</div><div class="ad">AD</div></div>
+    <div class="body">
+      <div><h1>드래그해서 나만의 볼 만들기</h1><p class="sub" id="stepTitle"></p></div>
+      <div class="pills" id="pills"></div>
+      <div class="stage" id="stage">
+        <div class="bowl" id="bowl"><div class="inner" id="inner"></div></div>
+        <div class="drop" id="drop"></div>
+        <div class="here">여기에 놓기</div>
+      </div>
+      <div class="bins" id="bins"></div>
+      <p class="hint">재료를 볼로 끌어다 놓거나, 눌러서 담을 수 있어요</p>
+    </div>
+    <div class="promo">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6B1A12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>
+      <div><b>볼 완성하면 리워드 지급</b><span>앱 전용 쿠폰 받기</span></div>
+    </div>
+    <div class="skipwrap"><button class="ghostbtn" id="skip">건너뛰기</button></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="result" aria-label="완성 결과">
+    <div class="bar"><div class="brand">SALSA BOWL</div><div class="ad">AD</div></div>
+    <div class="body" style="padding-top:22px;gap:14px">
+      <div style="text-align:center"><div style="font-size:13px;font-weight:700;color:#c0283a">COMPLETE</div><h1>나만의 볼 완성!</h1></div>
+      <div class="card" id="summary"></div>
+      <div class="reco"><small id="sit"></small><strong id="menu"></strong><span>1만 원 이하로 즐기는 추천 구성 · [가격]</span></div>
+      <div class="card store">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B1A12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <div style="flex:1"><div style="font-size:14px;font-weight:700">[가까운 매장명]</div><div style="font-size:12px;color:#6b5a4f">[주소] · [영업시간]</div></div>
+        <a href="#" style="font-size:13px;font-weight:700;color:#6B1A12" onclick="return false">매장 보기</a>
+      </div>
+      <button class="btn" id="claim">앱 전용 쿠폰 받기</button>
+      <div class="coupon hidden" id="coupon"><b>쿠폰함에 저장됐어요</b><span>첫 주문 시 사용 가능 · 스탬프도 함께 적립돼요</span></div>
+      <button class="btn hidden" id="toReward">내 스탬프 확인하기</button>
+      <div style="display:flex;justify-content:center"><button class="ghostbtn" id="again">다시 만들기</button></div>
+    </div>
+  </section>
+
+  <!-- REWARD -->
+  <section class="screen" id="reward" aria-label="스탬프 리워드">
+    <div class="rhead">
+      <div class="brand">SALSA BOWL REWARD</div>
+      <h1>첫 방문부터 쌓이는 맛있는 혜택</h1>
+      <p>스탬프 10개 모으면 원하는 리워드를 골라요</p>
+    </div>
+    <div class="body" style="padding-top:18px;gap:16px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 class="h2">나의 스탬프</h2>
+          <span id="count" style="background:#6B1A12;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px"></span>
+        </div>
+        <div class="stamps" id="stamps"></div>
+        <div class="prog"><i id="prog"></i></div>
+        <p class="hint" id="progText" style="margin-top:10px;font-size:13px"></p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <h2 class="h2" style="text-align:center">10개 모으면, 원하는 혜택 선택</h2>
+        <div class="opts">
+          <button class="opt" data-opt="topping"><div class="tx-guac" style="width:72px;height:72px;border-radius:50%;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 0 0 6px #d8b58c"></div><b>토핑 1종 무료 추가</b><span>과카몰리·치즈 등</span></button>
+          <div class="or">OR</div>
+          <button class="opt" data-opt="drink"><svg width="76" height="82" viewBox="0 0 40 44" aria-hidden="true"><path d="M8 12h24l-3 29H11z" fill="#5a2a1a"/><path d="M9 16h22" stroke="#e9d6bf" stroke-width="1.5"/><rect x="6" y="9" width="28" height="4" rx="2" fill="#d6c3ad"/><path d="M23 9l5-8" stroke="#2b1a14" stroke-width="2" stroke-linecap="round"/></svg><b>음료 1잔 제공</b><span>탄산·아이스티</span></button>
+        </div>
+        <p class="hint" id="lockText"></p>
+      </div>
+      <div class="coupon hidden" id="rCoupon"><b id="rCouponName"></b><span>다음 주문 시 자동 적용 · 스탬프는 0부터 다시 쌓여요</span></div>
+      <button class="btn" id="rAction"></button>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:#6b5a4f">매장에서도 적립 안내를 확인하세요</span>
+        <button class="ghostbtn" id="rReset" style="font-size:12px;padding:6px">데모 초기화</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="하단 메뉴">
+      <button class="tab" id="tabHome"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+      <button class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>메뉴</button>
+      <button class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>주문</button>
+      <button class="tab on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>리워드</button>
+    </nav>
+  </section>
+</main>
+
+<script>
+(function(){
+var STEPS=[
+  {key:'rice',label:'밥',title:'먼저 밥을 골라 볼에 담아주세요'},
+  {key:'protein',label:'고기',title:'메인 단백질을 골라주세요'},
+  {key:'veg',label:'채소',title:'채소를 더해보세요'},
+  {key:'salsa',label:'살사',title:'마지막으로 살사를 올려주세요'}];
+var ITEMS={
+  rice:[{id:'white',name:'화이트 라이스',tx:'tx-white'},{id:'brown',name:'브라운 라이스',tx:'tx-brown'},{id:'nrice',name:'라이스 없이',tx:'tx-lettuce'}],
+  protein:[{id:'chicken',name:'치킨',tx:'tx-chicken'},{id:'steak',name:'스테이크',tx:'tx-steak'},{id:'tofu',name:'두부',tx:'tx-tofu'}],
+  veg:[{id:'fajita',name:'구운 채소',tx:'tx-fajita'},{id:'lettuce',name:'로메인',tx:'tx-lettuce'},{id:'beans',name:'블랙빈',tx:'tx-beans'}],
+  salsa:[{id:'tomato',name:'토마토 살사',tx:'tx-tomato'},{id:'corn',name:'콘 살사',tx:'tx-corn'},{id:'guac',name:'과카몰리',tx:'tx-guac'}]};
+var SIT={chicken:['든든한 점심 한 끼','치킨 볼 + 칩스'],steak:['운동 후 단백질 충전','스테이크 볼 + 음료'],tofu:['가볍고 건강하게','두부 볼 + 음료']};
+var $=function(id){return document.getElementById(id)};
+var step=0,picks={},claimed=false;
+
+function show(id){['game','result','reward'].forEach(function(s){$(s).classList.toggle('on',s===id)});}
+
+function renderGame(){
+  var cur=STEPS[Math.min(step,3)];
+  $('stepTitle').textContent=cur.title;
+  $('pills').innerHTML=STEPS.map(function(s,i){return '<div class="pill '+(i<step?'done':i===step?'now':'')+'">'+(i+1)+' '+s.label+'</div>'}).join('');
+  var layers='';
+  STEPS.forEach(function(s){if(picks[s.key])layers+='<div class="blob l-'+s.key+' '+picks[s.key].tx+'"></div>'});
+  $('inner').innerHTML=layers;
+  $('bins').innerHTML=ITEMS[cur.key].map(function(it){return '<button class="tile" data-id="'+it.id+'" aria-label="'+it.name+' 볼에 담기"><div class="tex '+it.tx+'"></div><div class="tag">'+it.name+'</div></button>'}).join('');
+}
+function add(id){
+  var s=STEPS[step]; if(!s)return;
+  var it=ITEMS[s.key].filter(function(x){return x.id===id})[0]; if(!it)return;
+  picks[s.key]=it; step++;
+  $('bowl').classList.add('bump'); setTimeout(function(){$('bowl').classList.remove('bump')},200);
+  if(step>=STEPS.length){renderGame();setTimeout(finish,450);}else renderGame();
+}
+function finish(){
+  $('summary').innerHTML=STEPS.map(function(s){var it=picks[s.key];return '<div class="row"><span class="k"><span class="dot '+(it?it.tx:'tx-none')+'"></span>'+s.label+'</span><b>'+(it?it.name:'선택 안 함')+'</b></div>'}).join('');
+  var sit=SIT[(picks.protein||{}).id]||SIT.chicken;
+  $('sit').textContent=sit[0]; $('menu').textContent=sit[1];
+  $('claim').classList.toggle('hidden',claimed); $('coupon').classList.toggle('hidden',!claimed); $('toReward').classList.toggle('hidden',!claimed);
+  show('result');
+}
+function resetGame(){step=0;picks={};claimed=false;renderGame();show('game');}
+
+/* pointer drag (mouse + touch) */
+var drag=null;
+function overBowl(x,y){var r=$('stage').getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom;}
+$('bins').addEventListener('pointerdown',function(e){
+  var t=e.target.closest('.tile'); if(!t)return;
+  e.preventDefault();
+  drag={id:t.dataset.id,el:t,x0:e.clientX,y0:e.clientY,moved:false,ghost:null};
+  try{t.setPointerCapture(e.pointerId)}catch(err){}
+});
+document.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6){
+    drag.moved=true; drag.el.classList.add('lift');
+    var g=document.createElement('div'); g.className='ghost '+drag.el.querySelector('.tex').className.replace('tex','');
+    document.body.appendChild(g); drag.ghost=g;
+  }
+  if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';$('drop').classList.toggle('over',overBowl(e.clientX,e.clientY));}
+});
+function endDrag(e){
+  if(!drag)return;
+  var d=drag; drag=null;
+  if(d.ghost)d.ghost.remove(); d.el.classList.remove('lift'); $('drop').classList.remove('over');
+  if(!d.moved){add(d.id);return;}
+  if(e&&overBowl(e.clientX,e.clientY))add(d.id);
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',function(){endDrag(null)});
+$('bins').addEventListener('keydown',function(e){var t=e.target.closest('.tile');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();add(t.dataset.id);}});
+
+$('skip').onclick=finish;
+$('again').onclick=resetGame;
+$('claim').onclick=function(){claimed=true;$('claim').classList.add('hidden');$('coupon').classList.remove('hidden');$('toReward').classList.remove('hidden');};
+$('toReward').onclick=function(){renderReward(false);show('reward');};
+$('tabHome').onclick=resetGame;
+
+/* reward */
+var count=7,choice=null,issued=null;
+var NAMES={topping:'토핑 1종 무료',drink:'음료 1잔'};
+var PEPPER='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c3 1 4 4 3 7-1.5 4.5-7 7.5-13 7 4-2 6-5 6.5-8.5C12 9 13 7 15 7z"/><path d="M15 7c0-2 1-3.5 3-4"/></svg>';
+function GIFT(c){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>';}
+function renderReward(animateLast){
+  var full=count>=10,h='';
+  for(var i=0;i<10;i++){var on=i<count,last=animateLast&&i===count-1;
+    h+= i===9 ? '<div class="stamp gift'+(on?' on':'')+(last?' newest':'')+'" role="img" aria-label="리워드 도장">'+GIFT(on?'#fff':'#a98a6c')+'</div>'
+               : '<div class="stamp'+(on?' on':'')+(last?' newest':'')+'" role="img" aria-label="'+(i+1)+'번째 스탬프'+(on?' 적립됨':' 빈칸')+'">'+(on?PEPPER:'')+'</div>';}
+  $('stamps').innerHTML=h;
+  $('count').textContent=count+' / 10';
+  $('prog').style.width=(count*10)+'%';
+  $('progText').textContent=full?'스탬프 10개 완성! 원하는 혜택을 골라주세요':count===0?'첫 구매부터 바로 스탬프가 적립돼요':'리워드까지 '+(10-count)+'개 남았어요';
+  $('lockText').textContent=full?'혜택 하나를 선택하면 쿠폰으로 발급돼요':(10-count)+'개 더 모으면 선택할 수 있어요';
+  document.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('lock',!full);b.classList.toggle('sel',choice===b.dataset.opt);b.setAttribute('aria-pressed',choice===b.dataset.opt);});
+  $('rCoupon').classList.toggle('hidden',!issued); if(issued)$('rCouponName').textContent=NAMES[issued]+' 쿠폰 발급 완료';
+  var a=$('rAction'); a.disabled=false;
+  if(!full)a.textContent='스탬프 적립하기'; else if(!choice){a.textContent='혜택을 선택해주세요';a.disabled=true;} else a.textContent=NAMES[choice]+' 쿠폰 받기';
+}
+document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){if(count>=10){choice=b.dataset.opt;renderReward(false);}}});
+$('rAction').onclick=function(){
+  if(count<10){count++;issued=null;renderReward(true);}
+  else if(choice){issued=choice;count=0;choice=null;renderReward(false);}
+};
+$('rReset').onclick=function(){count=7;choice=null;issued=null;renderReward(false);};
+
+renderGame(); renderReward(false);
+if(location.hash==='#reward')show('reward');
+})();
+</script>
+</body>
+</html>
